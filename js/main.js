@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupSearch();
   setupModalDismiss();
   setupContactForm();
+  setupThankYouVideo();
 
   // Ensure background video is playing smoothly
   const bgVideo = document.getElementById("bg-video");
@@ -513,4 +514,132 @@ function showToast(message) {
   setTimeout(() => {
     toast.classList.remove("show");
   }, 3500);
+}
+
+// -------------------------------------------------------------
+// 10. Closing Thank You Video (Real-Time Black-Background Removal)
+// -------------------------------------------------------------
+function compileWebGLShader(gl, type, source) {
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    gl.deleteShader(shader);
+    return null;
+  }
+  return shader;
+}
+
+function setupThankYouVideo() {
+  const video = document.getElementById("thankyou-video");
+  const canvas = document.getElementById("thankyou-canvas");
+  if (!video || !canvas) return;
+
+  video.muted = true;
+  video.defaultMuted = true;
+  const ensurePlay = () => {
+    video.play().catch(() => {});
+  };
+  ensurePlay();
+  document.addEventListener("click", ensurePlay, { once: true });
+  document.addEventListener("touchstart", ensurePlay, { once: true });
+
+  const activateBlendFallback = () => {
+    canvas.style.display = "none";
+    document.documentElement.classList.add("thankyou-blend-active");
+    video.classList.add("is-fallback");
+  };
+
+  const gl = canvas.getContext("webgl", {
+    alpha: true,
+    premultipliedAlpha: true,
+    antialias: true
+  });
+  if (!gl) {
+    activateBlendFallback();
+    return;
+  }
+
+  const vsSource = `
+    attribute vec2 a_pos;
+    varying vec2 v_uv;
+    void main() {
+      v_uv = (a_pos + 1.0) * 0.5;
+      gl_Position = vec4(a_pos, 0.0, 1.0);
+    }
+  `;
+  const fsSource = `
+    precision mediump float;
+    uniform sampler2D u_tex;
+    varying vec2 v_uv;
+    void main() {
+      vec4 c = texture2D(u_tex, v_uv);
+      float luma = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+      float alpha = smoothstep(0.14, 0.42, luma);
+      vec3 fg = mix(vec3(0.941, 0.992, 0.980), c.rgb, smoothstep(0.35, 0.65, luma));
+      gl_FragColor = vec4(fg * alpha, alpha);
+    }
+  `;
+
+  const vs = compileWebGLShader(gl, gl.VERTEX_SHADER, vsSource);
+  const fs = compileWebGLShader(gl, gl.FRAGMENT_SHADER, fsSource);
+  if (!vs || !fs) {
+    activateBlendFallback();
+    return;
+  }
+
+  const program = gl.createProgram();
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    activateBlendFallback();
+    return;
+  }
+  gl.useProgram(program);
+
+  const quadBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+    gl.STATIC_DRAW
+  );
+
+  const posLoc = gl.getAttribLocation(program, "a_pos");
+  gl.enableVertexAttribArray(posLoc);
+  gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+  gl.clearColor(0, 0, 0, 0);
+
+  let lastTime = -1;
+  const renderFrame = () => {
+    if (video.readyState >= 2 && video.currentTime !== lastTime) {
+      lastTime = video.currentTime;
+      if (video.videoWidth && (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight)) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+      try {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+      } catch (err) {
+        activateBlendFallback();
+        return;
+      }
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    requestAnimationFrame(renderFrame);
+  };
+
+  requestAnimationFrame(renderFrame);
 }
