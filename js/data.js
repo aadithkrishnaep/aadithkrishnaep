@@ -15,9 +15,9 @@ const personalInfo = {
   location: "kerela, India — Available Globally",
   email: "aadithaffiliate@gmail.com",
   socials: {
-    github: "https://github.com",
+    git: "https://github.com",
     linkedin: "https://linkedin.com",
-    twitter: "https://twitter.com"
+    insta: "https://www.instagram.com/aadith_hhh?utm_source=ig_web_button_share_sheet&hvrq=ZDNlZDc0MzIxNw=="
   },
   biographyParagraph1: "As a computer science engineering student and digital content creator, I combine technical expertise with a refined approach to visual storytelling. Proficient in DaVinci Resolve, CapCut, and Adobe After Effects, I create polished video content with a focus on precise editing, compelling motion graphics, and meticulous attention to detail.",
   biographyParagraph2: "My work also includes 3D design and visual development using Blender. With a strong problem-solving mindset and a commitment to quality, I bring creative concepts to life through professional, engaging, and visually cohesive content..",
