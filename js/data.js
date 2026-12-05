@@ -132,54 +132,6 @@ const workClippings = [
     tags: ["loading"],
     metrics: "• loading",
     link: " "
-  },
-  {
-    id: "clip-4",
-    title: "loading",
-    category: "loading",
-    type: "loading ",
-    publisher: "loading",
-    date: "loading",
-    dateShort: "loading",
-    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRL9rcCtz9MU3KOiaYpiSL9wV6latpjnVY444ai_Q-ABoasrti-Yp8BRao&s=10",
-    caption: "loading",
-    excerpt: " loading",
-    details: "loading",
-    tags: ["loading"],
-    metrics: "• loading",
-    link: " "
-  },
-  {
-    id: "clip-5",
-    title: "loading",
-    category: "loading",
-    type: "loading",
-    publisher: "loading",
-    date: "loading",
-    dateShort: "loading",
-    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRL9rcCtz9MU3KOiaYpiSL9wV6latpjnVY444ai_Q-ABoasrti-Yp8BRao&s=10",
-    caption: "loading",
-    excerpt: "loading",
-    details: "loading",
-    tags: ["loading"],
-    metrics: "loading",
-    link: " "
-  },
-  {
-    id: "clip-6",
-    title: "loading",
-    category: "loading",
-    type: "loading",
-    publisher: "loading",
-    date: "loading",
-    dateShort: "loading",
-    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRL9rcCtz9MU3KOiaYpiSL9wV6latpjnVY444ai_Q-ABoasrti-Yp8BRao&s=10",
-    caption: "loading",
-    excerpt: "loading",
-    details: "loading",
-    tags: ["loading"],
-    metrics: "•loading",
-    link: " "
   }
 ];
 
